@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baby Music</title>
+    
+    <link rel="manifest" href="/static/manifest.json?v=28">
+    <link rel="apple-touch-icon" href="/static/tamamdir.png">
+    <link rel="icon" type="image/png" href="/static/tamamdir.png">
+    <meta name="theme-color" content="#121212">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- GENEL --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { margin: 0; padding: 0; background-color: #121212; color: white; font-family: 'Montserrat', sans-serif; padding-bottom: 140px; user-select: none; -webkit-user-select: none; overflow-x: hidden; }
+
+        /* HEADER */
+        .playlist-header { padding: 25px 20px 10px; background: linear-gradient(180deg, rgba(80,80,80,0.4) 0%, #121212 100%); }
+        .selamlama { font-size: 26px; font-weight: 800; margin-bottom: 15px; color: #eee; }
+        .header-alt { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+        .kapak-resmi { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .marka-adi { font-size: 14px; font-weight: 700; color: #b3b3b3; letter-spacing: 1px; }
+
+        /* KATEGORİ BAR */
+        .kategori-bar-wrapper { position: sticky; top: 0; background: #121212; z-index: 50; padding: 10px 0; border-bottom: 1px solid #222; }
+        .kategori-bar { display: flex; gap: 10px; overflow-x: auto; padding: 0 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .kategori-bar::-webkit-scrollbar { display: none; }
+        .kat-btn { background: #2a2a2a; color: white; border: none; padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; }
+        .kat-btn.aktif { background: #1DB954; color: black; font-weight: 800; transform: scale(1.05); }
+
+        /* KARTLAR & LİSTE */
+        .bolum-baslik { font-size: 18px; font-weight: 700; margin: 20px 20px 10px; }
+        .kart-container { display: flex; gap: 15px; overflow-x: auto; padding: 0 20px 15px; -webkit-overflow-scrolling: touch; }
+        .kart-container::-webkit-scrollbar { display: none; }
+        .muzik-karti { width: 110px; flex-shrink: 0; }
+        .kart-resim { width: 110px; height: 110px; border-radius: 12px; object-fit: cover; margin-bottom: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .kart-baslik { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .kontrol-paneli { padding: 0 20px; display: flex; gap: 10px; margin-top: 10px; }
+        .arama-kutusu { background: #222; border-radius: 10px; padding: 10px 15px; flex: 1; display: flex; align-items: center; color: white; border: 1px solid #333; }
+        .arama-kutusu input { background: transparent; border: none; color: white; width: 100%; margin-left: 10px; font-family: inherit; font-size: 14px; }
+        
+        .liste-alani { padding: 0 15px; margin-top: 15px; }
+        .sarki-satiri { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; border-radius: 12px; margin-bottom: 5px; }
+        .sarki-satiri:active { background: #222; }
+        .sarki-satiri.aktif .sarki-adi { color: #1DB954; }
+        .sol-taraf { display: flex; align-items: center; gap: 15px; flex: 1; overflow: hidden; }
+        .kucuk-resim { width: 52px; height: 52px; border-radius: 8px; background: #333; object-fit: cover; flex-shrink: 0; }
+        .sarki-adi { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .alt-bilgi { font-size: 12px; color: #b3b3b3; display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+        .kategori-etiketi { background: #333; padding: 2px 8px; border-radius: 4px; font-size: 10px; text-transform: uppercase; font-weight: bold; color: #aaa; }
+        .sag-taraf { display: flex; gap: 20px; align-items: center; }
+        .ikon-btn { color: #888; font-size: 18px; padding: 5px; }
+        .kalp-dolu { color: #1DB954; }
+
+        .fab-yukle { position: fixed; bottom: 95px; right: 20px; width: 60px; height: 60px; background: #1DB954; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 20px rgba(0,0,0,0.5); z-index: 90; color: black; font-size: 26px; }
+
+        /* MODALLAR */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 4000; display: none; }
+        .modal-overlay.acik { display: block; }
+        
+        .upload-modal { position: fixed; bottom: 0; left: 0; width: 100%; background: #252525; border-top-left-radius: 25px; border-top-right-radius: 25px; padding: 25px; z-index: 4002; transform: translateY(100%); transition: transform 0.3s; }
+        .upload-modal.acik { transform: translateY(0); }
+        .upload-btn-son { background: #1DB954; border: none; width: 100%; padding: 18px; border-radius: 30px; font-weight: bold; color: black; font-size: 16px; margin-top: 20px; cursor:pointer;}
+        
+        .yt-input-kutu { background: #333; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #444; }
+        .yt-textarea { background: transparent; border: none; color: white; width: 100%; font-size: 14px; outline:none; height: 200px; resize: none; font-family: inherit; }
+
+        .action-sheet { position: fixed; bottom: 0; left: 0; width: 100%; background: #252525; border-top-left-radius: 25px; border-top-right-radius: 25px; padding: 25px; z-index: 4001; transform: translateY(100%); transition: transform 0.3s; }
+        .action-sheet.acik { transform: translateY(0); }
+        .sheet-handle { width: 40px; height: 5px; background: #444; border-radius: 10px; margin: 0 auto 20px; }
+        .sheet-baslik { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 25px; color: white; }
+        .sheet-btn { display: flex; align-items: center; gap: 15px; width: 100%; padding: 18px; background: #333; border: none; color: white; border-radius: 15px; font-size: 15px; font-weight: 600; margin-bottom: 10px; cursor: pointer; text-align: left; }
+        
+        /* 3'lü Grid (Piyasa Silindi) */
+        .kat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .kat-kutu { background: #333; border: 2px solid #333; padding: 12px; border-radius: 12px; color: #bbb; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .kat-kutu.aktif { border-color: #1DB954; color: white; background: rgba(29, 185, 84, 0.1); }
+        .modal-kutu { background: #282828; width: 90%; max-width: 350px; border-radius: 15px; padding: 25px; display: flex; flex-direction: column; gap: 15px; }
+        .soz-textarea { width: 100%; height: 250px; background: #121212; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 16px; resize: none; }
+
+        /* PLAYERS */
+        .mini-player { position: fixed; bottom: 0; left: 0; width: 100%; height: 80px; background: #111; border-top: 1px solid #282828; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 10px; z-index: 100; cursor: pointer; transition: transform 0.3s; }
+        .mini-player.gizli { transform: translateY(100%); }
+        .mini-progress-bar { position: absolute; top: 0; left: 0; width: 0%; height: 3px; background: #1DB954; transition: width 0.1s linear; }
+        .mini-sol { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
+        .mini-kapak { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+        .mini-yazi h4 { margin: 0; font-size: 14px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-yazi p { margin: 0; font-size: 11px; color: #888; }
+        .play-pause-btn { width: 42px; height: 42px; border-radius: 50%; background: white; color: black; border: none; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        /* Mini sağda kalp yok */
+        .mini-sag { display: flex; align-items: center; gap: 15px; }
+
+        /* FULL SCREEN PLAYER */
+        .full-screen-player { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #333 0%, #000 100%); z-index: 3000; display: none; flex-direction: column; padding: 20px; }
+        .full-screen-player.acik { display: flex; animation: yukariKay 0.3s ease-out; }
+        @keyframes yukariKay { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .fs-header { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; margin-bottom: 20px; }
+        .kapat-btn { background: transparent; border: none; color: white; font-size: 24px; padding: 10px; }
+        .fs-kapak-alani { flex: 1; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
+        .fs-buyuk-kapak { width: 85vw; height: 85vw; max-width: 380px; max-height: 380px; object-fit: cover; border-radius: 15px; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+        .fs-bilgi { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .fs-sarki-adi { font-size: 26px; font-weight: 800; margin: 0; line-height: 1.2; }
+        .fs-alt-yazi { font-size: 18px; color: #bbb; margin: 5px 0 0; }
+        .fs-progress-container { width: 100%; margin-bottom: 10px; }
+        .progress-bar { width: 100%; height: 5px; background: #444; border-radius: 2px; appearance: none; cursor:pointer;}
+        .progress-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: white; border-radius: 50%; }
+        .sureler { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-top: 8px; }
+        .fs-kontroller { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; margin-top: 20px; padding: 0 10px; }
+        .fs-btn { background: transparent; border: none; color: white; font-size: 28px; padding: 10px; }
+        .fs-play-btn { width: 75px; height: 75px; border-radius: 50%; background: white; color: black; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .fs-yan-ikon { font-size: 24px; color: #b3b3b3; }
+        .fs-yan-ikon.aktif { color: #1DB954; }
+    </style>
+</head>
+<body>
+
+    <div class="playlist-header">
+        <div class="selamlama" id="selamlamaMetni">Hoşgeldin</div>
+        <div class="header-alt"><img src="/static/tamamdir.png" class="kapak-resmi"><div><div class="marka-adi">BABY MUSIC</div><div style="font-size:12px; color:#666;">Osman & Hamdi Yapım</div></div></div>
+    </div>
+
+    <div class="kategori-bar-wrapper">
+        <div class="kategori-bar">
+            <button class="kat-btn aktif" onclick="filtrele('hepsi', this)" data-kat="hepsi">Tümü</button>
+            <button class="kat-btn" onclick="filtrele('Pop', this)" data-kat="Pop">Pop</button>
+            <button class="kat-btn" onclick="filtrele('Arabesk', this)" data-kat="Arabesk">Arabesk</button>
+            <button class="kat-btn" onclick="filtrele('Rap', this)" data-kat="Rap">Rap</button>
+            <button class="kat-btn" onclick="filtrele('Karışık', this)" data-kat="Karışık">Karışık</button>
+            <button class="kat-btn" onclick="filtrele('Favoriler', this)" data-kat="Favoriler"><i class="fas fa-heart"></i></button>
+        </div>
+    </div>
+
+    {% if gecmis %}
+    <div class="bolum-baslik">Yakınlarda Çalınanlar</div>
+    <div class="kart-container">
+        {% for sarki in gecmis %}
+        <div class="muzik-karti">
+            <img src="{{ url_for('kapak_getir', sarki_adi=sarki) }}" class="kart-resim" onclick="sarkiCal('{{ sarki }}', null)" onerror="this.src='/static/tamamdir.png'">
+            <div class="kart-baslik">{{ sarki.replace('.mp3', '').replace('.webm', '') }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="kontrol-paneli"><div class="arama-kutusu"><i class="fas fa-search" style="color:#888"></i><input type="text" id="aramaInput" onkeyup="akilliAra()" placeholder="Tüm şarkılarda ara..."></div></div>
+
+    <div class="liste-alani" id="listeKutusu">
+        {% for sarki in sarki_listesi %}
+        {% set kat = kategoriler.get(sarki, 'Karışık') %}
+        <div class="sarki-satiri" onclick="sarkiCal('{{ sarki }}', this)" data-ad="{{ sarki }}" data-sanatci="{{ sanatci_bul(sarki) }}" data-kategori="{{ kat }}">
+            <div class="sol-taraf">
+                <img src="{{ url_for('kapak_getir', sarki_adi=sarki) }}" class="kucuk-resim" onerror="this.src='/static/tamamdir.png'">
+                <div class="bilgi-kutusu">
+                    <div class="sarki-adi">{{ sarki.replace('.mp3', '').replace('.webm', '') }}</div>
+                    <div class="alt-bilgi"><span class="kategori-etiketi">{{ kat }}</span><span>• {{ sanatci_bul(sarki) }}</span></div>
+                </div>
+            </div>
+            <div class="sag-taraf"><i class="fas fa-ellipsis-v ikon-btn" onclick="event.stopPropagation(); ayarAc('{{ sarki }}', '{{ kat }}')"></i><i class="fas fa-heart ikon-btn kalp-btn {{ 'kalp-dolu' if sarki in favoriler else '' }}" onclick="event.stopPropagation(); kalpToggle('{{ sarki }}', this)"></i></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="fab-yukle" onclick="modalAc('upload')"><i class="fas fa-plus"></i></div>
+
+    <div class="modal-overlay" id="ayarOverlay" onclick="ayarKapat()"></div>
+    <div class="action-sheet" id="ayarSheet">
+        <div class="sheet-handle"></div><div class="sheet-baslik" id="ayarBaslik">Şarkı Ayarları</div>
+        <input type="hidden" id="ayarSarkiAdi">
+        <button class="sheet-btn" onclick="kapakDegisTikla()"><i class="fas fa-camera" style="color:#1DB954;"></i> Kapak Fotoğrafı Değiştir</button>
+        <button class="sheet-btn" onclick="silTikla()"><i class="fas fa-trash" style="color:#ff5555;"></i> Şarkıyı Sil</button>
+        <div style="margin-top:20px; font-size:14px; font-weight:bold; color:#888;">Kategorisini Değiştir:</div>
+        <div class="kat-grid">
+            <div class="kat-kutu" onclick="kategoriGuncelle('Pop', this)" id="opt-Pop">Pop</div>
+            <div class="kat-kutu" onclick="kategoriGuncelle('Arabesk', this)" id="opt-Arabesk">Arabesk</div>
+            <div class="kat-kutu" onclick="kategoriGuncelle('Rap', this)" id="opt-Rap">Rap</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="uploadOverlay" onclick="modalKapat('upload')"></div>
+    <div class="upload-modal" id="uploadSheet">
+        <div class="sheet-handle"></div><div class="sheet-baslik">Toplu İndirme (50+)</div>
+        <form action="/" method="POST" enctype="multipart/form-data">
+            <div style="font-size:12px; color:#aaa; margin-bottom:5px;">LİNKLERİ YAPIŞTIR (Alt alta):</div>
+            <div class="yt-input-kutu">
+                <i class="fab fa-youtube" style="color:#ff0000; font-size:20px;"></i>
+                <textarea name="youtube_link" class="yt-textarea" placeholder="https://youtube.com/watch?v=1&#10;https://youtube.com/watch?v=2&#10;https://youtube.com/watch?v=3"></textarea>
+            </div>
+            
+            <div style="margin-bottom:10px; font-size:13px; color:#aaa; font-weight:bold;">BU ŞARKILAR HANGİ TÜR?</div>
+            <div class="kat-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <label class="kat-kutu" style="display:block;"><input type="radio" name="kategori_secim" value="Otomatik" checked style="display:none;"> 🤖 Otomatik</label>
+                <label class="kat-kutu" style="display:block;"><input type="radio" name="kategori_secim" value="Pop" style="display:none;"> Pop</label>
+                <label class="kat-kutu" style="display:block;"><input type="radio" name="kategori_secim" value="Arabesk" style="display:none;"> Arabesk</label>
+                <label class="kat-kutu" style="display:block;"><input type="radio" name="kategori_secim" value="Rap" style="display:none;"> Rap</label>
+            </div>
+            <button class="upload-btn-son">İNDİRMEYİ BAŞLAT</button>
+        </form>
+    </div>
+
+    <form id="kapakForm" action="/kapak_yukle" method="POST" enctype="multipart/form-data" style="display:none;"><input type="text" name="sarki_adi" id="kapakSarkiAdi"><input type="file" name="resim" id="kapakDosya" accept="image/*" onchange="this.form.submit()"></form>
+    
+    <audio id="audioPlayer" ontimeupdate="sureGuncelle()" onended="siradaki()"></audio>
+
+    <div class="mini-player gizli" id="miniPlayer" onclick="tamEkranAc()">
+        <div class="mini-progress-bar" id="miniProgressBar"></div>
+        <div class="mini-sol"><img src="" id="miniResim" class="mini-kapak"><div class="mini-yazi"><h4 id="miniBaslik">Seçilmedi</h4><p id="miniSanatci">Baby Music</p></div></div>
+        <div class="mini-sag"><button class="play-pause-btn" onclick="event.stopPropagation(); oynatDurdur()"><i class="fas fa-play" id="miniPlayIcon"></i></button></div>
+    </div>
+
+    <div class="full-screen-player" id="fsPlayer">
+        <div class="fs-header"><button class="kapat-btn" onclick="tamEkranKapat()"><i class="fas fa-chevron-down"></i></button><span class="fs-baslik" style="font-size:12px; letter-spacing:2px;">ŞU AN ÇALINIYOR</span><button class="kapat-btn"><i class="fas fa-ellipsis-h"></i></button></div>
+        <div class="fs-kapak-alani"><img src="" id="fsResim" class="fs-buyuk-kapak"></div>
+        <div class="fs-bilgi"><div><h2 class="fs-sarki-adi" id="fsBaslik">Şarkı Adı</h2><p class="fs-alt-yazi" id="fsSanatci">Baby Music</p></div><i class="far fa-heart ikon-btn" id="fsKalp" style="font-size: 28px;" onclick="kalpToggle(suankiSarki, null)"></i></div>
+        <div class="fs-progress-container"><input type="range" class="progress-bar" id="progressBar" value="0" min="0" oninput="sureDegis(this.value)"><div class="sureler"><span id="suanSure">0:00</span><span id="toplamSure">0:00</span></div></div>
+        <div class="fs-kontroller">
+            <button class="fs-btn" id="timerBtn" onclick="timerMenuAc()"><i class="fas fa-moon fs-yan-ikon"></i></button>
+            <button class="fs-btn" onclick="onceki()"><i class="fas fa-step-backward"></i></button>
+            <button class="fs-play-btn" onclick="oynatDurdur()"><i class="fas fa-play" id="fsPlayIcon"></i></button>
+            <button class="fs-btn" onclick="siradaki()"><i class="fas fa-step-forward"></i></button>
+            <button class="fs-btn" onclick="sozleriAc()"><i class="fas fa-microphone fs-yan-ikon"></i></button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="sozModal" style="display:none;" onclick="sozleriKapat(event)"><div class="modal-kutu" onclick="event.stopPropagation()"><div class="modal-baslik">Şarkı Sözleri</div><textarea id="sozAlani" class="soz-textarea"></textarea><button class="upload-btn-son" onclick="sozleriKaydet()">KAYDET</button></div></div>
+    <div class="modal-overlay" id="timerModal" style="display:none;" onclick="timerKapat(event)"><div class="modal-kutu" onclick="event.stopPropagation()"><div class="modal-baslik">Uyku Zamanlayıcısı</div><div class="timer-secenek" style="padding:15px; background:#333; margin-bottom:10px; border-radius:10px; text-align:center;" onclick="timerKur(15)">15 Dakika</div><div class="timer-secenek" style="padding:15px; background:#333; margin-bottom:10px; border-radius:10px; text-align:center;" onclick="timerKur(30)">30 Dakika</div><div class="timer-secenek" style="padding:15px; background:#333; margin-bottom:10px; border-radius:10px; text-align:center;" onclick="timerKur(0)">Kapat</div></div></div>
+
+    <script>
+        var player = document.getElementById('audioPlayer'); var suankiSarki = ""; var suankiSanatci = "Baby Music"; var aktifKategori = 'hepsi'; var favoriModu = false; var uykuTimer = null;
+        function selamla() { var saat = new Date().getHours(); document.getElementById('selamlamaMetni').innerText = (saat >= 6 && saat < 18) ? "Günaydın lavuklar ☀️" : "İyi Geceler lavuklar 🌙"; }
+        selamla();
+        function filtrele(kat, btn) { aktifKategori = kat; document.querySelectorAll('.kat-btn').forEach(b => b.classList.remove('aktif')); btn.classList.add('aktif'); var ph = (kat === 'hepsi') ? "Tüm şarkılarda ara..." : (kat === 'Favoriler' ? "Favorilerde ara..." : kat + " içinde ara..."); document.getElementById('aramaInput').placeholder = ph; akilliAra(); }
+        function akilliAra() { var aranan = document.getElementById('aramaInput').value.toLowerCase(); document.querySelectorAll('.sarki-satiri').forEach(s => { var ad = s.getAttribute('data-ad').toLowerCase(); var kat = s.getAttribute('data-kategori'); var isFav = s.querySelector('.kalp-btn').classList.contains('kalp-dolu'); var katUyuyor = (aktifKategori === 'hepsi') ? true : (aktifKategori === 'Favoriler' ? isFav : aktifKategori === kat); if (katUyuyor && ad.includes(aranan)) s.style.display = 'flex'; else s.style.display = 'none'; }); }
+        function ismiTemizle(isim) { return isim.replace(/\.[^/.]+$/, ""); }
+        function ayarAc(s, k) { document.getElementById('ayarSarkiAdi').value = s; document.getElementById('ayarBaslik').innerText = ismiTemizle(s); document.querySelectorAll('.kat-kutu').forEach(box => box.classList.remove('aktif')); var b = document.getElementById('opt-'+k); if(b) b.classList.add('aktif'); document.getElementById('ayarOverlay').classList.add('acik'); document.getElementById('ayarSheet').classList.add('acik'); }
+        function ayarKapat() { document.getElementById('ayarOverlay').classList.remove('acik'); document.getElementById('ayarSheet').classList.remove('acik'); }
+        function modalAc(tip) { document.getElementById(tip+'Overlay').classList.add('acik'); document.getElementById(tip+'Sheet').classList.add('acik'); }
+        function modalKapat(tip) { document.getElementById(tip+'Overlay').classList.remove('acik'); document.getElementById(tip+'Sheet').classList.remove('acik'); }
+        function kapakDegisTikla() { document.getElementById('kapakSarkiAdi').value = document.getElementById('ayarSarkiAdi').value; document.getElementById('kapakDosya').click(); ayarKapat(); }
+        function silTikla() { if(confirm('Emin misin?')) window.location.href = '/sil/' + document.getElementById('ayarSarkiAdi').value; ayarKapat(); }
+        function kategoriGuncelle(kat, btn) { fetch('/kategori_degistir', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sarki:document.getElementById('ayarSarkiAdi').value, kategori:kat}) }).then(() => location.reload()); }
+        function sarkiCal(dosya, satir) { suankiSarki = dosya; player.src = "/static/" + dosya; player.play(); if(satir) suankiSanatci = satir.getAttribute('data-sanatci'); else { let b=document.querySelector(`.sarki-satiri[data-ad="${dosya}"]`); if(b) suankiSanatci=b.getAttribute('data-sanatci'); } document.querySelectorAll('.sarki-satiri').forEach(s => s.style.background = 'transparent'); let akt=document.querySelector(`.sarki-satiri[data-ad="${dosya}"]`); if(akt) akt.style.background = '#222'; arayuzGuncelle(dosya); fetch('/gecmise_ekle', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sarki:dosya}) }); fetch('/sayac_arttir', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sarki:dosya}) }); tamEkranAc(); }
+        function arayuzGuncelle(dosya) { var baslik = ismiTemizle(dosya); var url = "/kapak_getir/" + encodeURIComponent(dosya) + "?t=" + new Date().getTime(); document.getElementById('miniPlayer').classList.remove('gizli'); document.getElementById('miniBaslik').innerText = baslik; document.getElementById('miniSanatci').innerText = suankiSanatci; document.getElementById('miniResim').src = url; document.getElementById('fsBaslik').innerText = baslik; document.getElementById('fsSanatci').innerText = suankiSanatci; document.getElementById('fsResim').src = url; ikonDegis(true); kalpSenkronize(dosya); }
+        function oynatDurdur() { if(player.paused){player.play(); ikonDegis(true);} else {player.pause(); ikonDegis(false);} }
+        function ikonDegis(c) { var i = c ? 'fas fa-pause' : 'fas fa-play'; document.getElementById('miniPlayIcon').className = i; document.getElementById('fsPlayIcon').className = i; }
+        function sureGuncelle() { if(player.duration){ var p=(player.currentTime/player.duration)*100; document.getElementById('progressBar').value=p; document.getElementById('miniProgressBar').style.width=p+'%'; document.getElementById('suanSure').innerText=fmt(player.currentTime); document.getElementById('toplamSure').innerText=fmt(player.duration); document.getElementById('progressBar').style.background=`linear-gradient(to right, #1DB954 ${p}%, #444 ${p}%)`; }}
+        function sureDegis(v) { player.currentTime = (v/100)*player.duration; }
+        function fmt(s) { var m=Math.floor(s/60), sc=Math.floor(s%60); return m+":"+(sc<10?"0"+sc:sc); }
+        function tamEkranAc() { document.getElementById('fsPlayer').classList.add('acik'); }
+        function tamEkranKapat() { document.getElementById('fsPlayer').classList.remove('acik'); }
+        function kalpToggle(d) { fetch('/favori_degistir', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sarki:d}) }).then(r=>r.json()).then(res=>{ kalpSenkronize(d, res.durum==='eklendi'); akilliAra(); }); }
+        function kalpSenkronize(d, z) { var btn=document.querySelector(`.sarki-satiri[data-ad="${d}"] .kalp-btn`); var dolu=z!==null?z:(btn?btn.classList.contains('kalp-dolu'):false); if(btn){if(dolu)btn.classList.add('kalp-dolu');else btn.classList.remove('kalp-dolu');} var fs=document.getElementById('fsKalp'); if(fs) fs.className=dolu?'fas fa-heart ikon-btn kalp-dolu':'far fa-heart ikon-btn'; }
+        function siradaki() { var l=Array.from(document.querySelectorAll('.sarki-satiri:not([style*="display: none"])')); var i=l.findIndex(s=>s.getAttribute('data-ad')===suankiSarki); if(i<l.length-1) l[i+1].click(); }
+        function onceki() { var l=Array.from(document.querySelectorAll('.sarki-satiri:not([style*="display: none"])')); var i=l.findIndex(s=>s.getAttribute('data-ad')===suankiSarki); if(i>0) l[i-1].click(); }
+        function sozleriAc() { document.getElementById('sozModal').style.display='flex'; document.getElementById('sozAlani').value="Yükleniyor..."; fetch('/soz_getir/'+encodeURIComponent(suankiSarki)).then(r=>r.json()).then(d=>document.getElementById('sozAlani').value=d.sozler||""); }
+        function sozleriKapat(e) { if(e.target.id==='sozModal') document.getElementById('sozModal').style.display='none'; }
+        function sozleriKaydet() { fetch('/soz_kaydet', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sarki:suankiSarki, sozler:document.getElementById('sozAlani').value}) }).then(()=>document.getElementById('sozModal').style.display='none'); }
+        function timerMenuAc() { document.getElementById('timerModal').style.display='flex'; }
+        function timerKapat(e) { if(e.target.id==='timerModal') document.getElementById('timerModal').style.display='none'; }
+        function timerKur(dk) { if(uykuTimer) clearTimeout(uykuTimer); document.getElementById('timerModal').style.display='none'; document.getElementById('timerBtn').firstElementChild.classList.remove('aktif'); if(dk>0){ alert(dk+" dk sonra kapanacak"); document.getElementById('timerBtn').firstElementChild.classList.add('aktif'); uykuTimer=setTimeout(()=>{player.pause();}, dk*60000); } }
+    </script>
+
+</body>
+</html>
